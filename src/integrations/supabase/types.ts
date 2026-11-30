@@ -353,6 +353,33 @@ export type Database = {
         }
         Relationships: []
       }
+      confirmation_recipients: {
+        Row: {
+          active: boolean
+          copy_as: string
+          created_at: string
+          email: string
+          id: string
+          note: string | null
+        }
+        Insert: {
+          active?: boolean
+          copy_as?: string
+          created_at?: string
+          email: string
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          active?: boolean
+          copy_as?: string
+          created_at?: string
+          email?: string
+          id?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       creator_codes: {
         Row: {
           active: boolean
