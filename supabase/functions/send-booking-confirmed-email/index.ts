@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { DEFAULT_FNB, PERK_COLUMNS, activityText, fnbText, type PerkFields } from "../_shared/perks.ts";
 import { financeBccFor } from "../_shared/finance.ts";
+import { confirmationCopies } from "../_shared/confirmation-recipients.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -183,6 +184,19 @@ serve(async (req) => {
       if (finance.bcc.length) payload.bcc = finance.bcc;
     }
 
+    // Kyle, 30 Nov 2026: people copied on every confirmation, whatever the
+    // hostel (confirmation_recipients; BCC unless set to CC). Not the reminder.
+    let copies: { cc: string[]; bcc: string[] } = { cc: [], bcc: [] };
+    if (!reminder) {
+      try {
+        copies = await confirmationCopies(supabase, [email, ...cc, ...finance.bcc]);
+      } catch (e) {
+        console.error('confirmation recipients lookup failed:', e);
+      }
+      if (copies.cc.length) payload.cc = [...cc, ...copies.cc];
+      if (copies.bcc.length) payload.bcc = [...finance.bcc, ...copies.bcc];
+    }
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -198,6 +212,7 @@ serve(async (req) => {
       metadata: {
         creatorName, property, referenceCode, gmCc: gmEmail || null, perks: perksLine || null,
         financeBcc: finance.bcc.length ? { country: finance.country, to: finance.bcc } : null,
+        alwaysCopied: copies.cc.length || copies.bcc.length ? copies : null,
       },
     });
 
