@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { relativeTime } from '@/lib/utils';
+import { emailCopies } from '@/lib/emailCopies';
 import { useAuth } from '@/contexts/AuthContext';
 import { ArrowLeft, Copy, Mail, RefreshCw, Undo2, Trash2 } from 'lucide-react';
 import {
@@ -692,6 +693,15 @@ export default function ApplicantDetailPage() {
                               </Badge>
                             </div>
                             <p className="text-sm">Sent to {item.data.recipient_email}</p>
+                            {(() => {
+                              const { cc, bcc } = emailCopies(item.data);
+                              return (
+                                <>
+                                  {cc.length > 0 && <p className="text-sm break-words">CC'd to {cc.join(', ')}</p>}
+                                  {bcc.length > 0 && <p className="text-sm break-words">BCC'd to {bcc.join(', ')}</p>}
+                                </>
+                              );
+                            })()}
                             {item.data.error_message && <p className="text-xs text-red-600">{item.data.error_message}</p>}
                             <p className="text-xs text-muted-foreground">{new Date(item.at).toLocaleString()}</p>
                           </div>

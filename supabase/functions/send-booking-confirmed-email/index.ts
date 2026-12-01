@@ -213,6 +213,9 @@ serve(async (req) => {
         creatorName, property, referenceCode, gmCc: gmEmail || null, perks: perksLine || null,
         financeBcc: finance.bcc.length ? { country: finance.country, to: finance.bcc } : null,
         alwaysCopied: copies.cc.length || copies.bcc.length ? copies : null,
+        // Exactly who was copied, for the Email Chat Log (1 Dec 2026).
+        cc: (payload.cc as string[] | undefined) ?? [],
+        bcc: (payload.bcc as string[] | undefined) ?? [],
       },
     });
 
