@@ -70,7 +70,12 @@ serve(async (req) => {
     // Booking Confirmation Updates (27 Nov 2026): the old "You're welcome to
     // get 50% off..." bullet is gone, so the food and drink perk always shows
     // in the booking box, the standard one when none was chosen.
-    const boxPerks = [fnb || DEFAULT_FNB, activity].filter(Boolean).map(esc).join(', ');
+    // Cai, 1 Dec 2026: a chosen tour says, in bold, that the GM books it with
+    // the creator at the hostel.
+    const boxPerks = [
+      esc(fnb || DEFAULT_FNB),
+      activity ? `${esc(activity)} <strong>(GM to arrange &amp; book with creator onsite)</strong>` : '',
+    ].filter(Boolean).join(', ');
 
     const firstName = String(creatorName || '').trim().split(/\s+/)[0] || 'there';
     const logoUrl = 'https://ravecomtupiyurjezwji.supabase.co/storage/v1/object/public/email-assets/logo.png';
