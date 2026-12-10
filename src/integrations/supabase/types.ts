@@ -18,17 +18,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -76,6 +77,7 @@ export type Database = {
           website: string | null
           whatsapp_number: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           arrival_date?: string | null
@@ -199,6 +201,7 @@ export type Database = {
           thank_you_sent_at: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           activity_perk?: string | null
           activity_product_id?: string | null
@@ -299,6 +302,7 @@ export type Database = {
           window_end: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           applicant_id?: string | null
           code: string
@@ -337,6 +341,7 @@ export type Database = {
           period: string
           revenue: number
         }
+        ComputedFields: never
         Insert: {
           bookings?: number
           captured_at?: string
@@ -362,6 +367,7 @@ export type Database = {
           id: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           copy_as?: string
@@ -396,6 +402,7 @@ export type Database = {
           method: string | null
           social_handle: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           allin_eligible?: boolean
@@ -451,6 +458,7 @@ export type Database = {
           posted_at: string | null
           views: number | null
         }
+        ComputedFields: never
         Insert: {
           applicant_id?: string | null
           caption?: string | null
@@ -499,6 +507,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -530,6 +539,7 @@ export type Database = {
           job_title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           country: string
@@ -568,6 +578,7 @@ export type Database = {
           subject: string | null
           to_email: string | null
         }
+        ComputedFields: never
         Insert: {
           applicant_id?: string | null
           body_html?: string | null
@@ -614,6 +625,7 @@ export type Database = {
           key_sha256: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key_sha256: string
@@ -634,6 +646,7 @@ export type Database = {
           revoked_at: string | null
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -655,8 +668,10 @@ export type Database = {
           country: string
           created_at: string
           excluded_from_booking: boolean
+          gm_cc_extra: string | null
           gm_email: string | null
           gm_name: string | null
+          gm_synced_at: string | null
           google_review_url: string | null
           id: string
           is_active: boolean
@@ -664,12 +679,15 @@ export type Database = {
           region: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           country: string
           created_at?: string
           excluded_from_booking?: boolean
+          gm_cc_extra?: string | null
           gm_email?: string | null
           gm_name?: string | null
+          gm_synced_at?: string | null
           google_review_url?: string | null
           id?: string
           is_active?: boolean
@@ -681,8 +699,10 @@ export type Database = {
           country?: string
           created_at?: string
           excluded_from_booking?: boolean
+          gm_cc_extra?: string | null
           gm_email?: string | null
           gm_name?: string | null
+          gm_synced_at?: string | null
           google_review_url?: string | null
           id?: string
           is_active?: boolean
@@ -702,6 +722,7 @@ export type Database = {
           note: string | null
           to_status: string
         }
+        ComputedFields: never
         Insert: {
           applicant_id: string
           changed_at?: string
@@ -745,6 +766,7 @@ export type Database = {
           when_period: string
           where_country: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           full_name: string
@@ -781,6 +803,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -803,6 +826,7 @@ export type Database = {
           full_name: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           creator_id?: string | null
@@ -821,7 +845,7 @@ export type Database = {
       }
     }
     Functions: {
-      get_cron_secret: { Args: never; Returns: string }
+      get_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -829,7 +853,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      next_creator_id: { Args: never; Returns: string }
+      next_creator_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin"
