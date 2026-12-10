@@ -21,3 +21,8 @@ verify_jwt = false
 # stored in public.integration_keys.
 [functions.sync-finance-contacts]
 verify_jwt = false
+
+# Called by the same Apps Script for the sheet's "General Managers" tab (no
+# JWT); same x-sync-key check against public.integration_keys.
+[functions.sync-gm-contacts]
+verify_jwt = false

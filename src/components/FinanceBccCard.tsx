@@ -9,7 +9,7 @@ import { Save } from 'lucide-react';
 // Creatorhub Booking Confirmation Updates (27 Nov 2026): each booking
 // confirmation is BCC'd to the finance team for the hostel's country. The list
 // comes from the Finance tab of the "Regional / Global Master List" (updated
-// monthly by Mark Lince). An Apps Script in that sheet (docs/finance-sheet-sync.gs)
+// monthly by Mark Lince). An Apps Script in that sheet (docs/master-list-sync.gs)
 // sends the tab to sync-finance-contacts whenever it changes, so the sheet is
 // the source of truth; the boxes here are for a quick fix in between.
 

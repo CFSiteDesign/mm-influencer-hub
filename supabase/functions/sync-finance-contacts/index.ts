@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 // Finance BCC sheet sync (27 Nov 2026). The Finance tab of the "Regional /
 // Global Master List" Google Sheet is the source of truth for who is BCC'd on
-// booking confirmations. An Apps Script in that sheet (docs/finance-sheet-sync.gs)
+// booking confirmations. An Apps Script in that sheet (docs/master-list-sync.gs)
 // posts the whole tab here every time the sheet changes, and once a day.
 //
 //   POST { rows: [{ country, full_name, email, job_title }], dryRun? }
