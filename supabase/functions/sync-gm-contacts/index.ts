@@ -4,8 +4,9 @@ import { cleanGmRows, planGmSync, type GmProperty } from "../_shared/gm-sheet.ts
 
 // GM sheet sync (10 Dec 2026). The "General Managers" tab of the "Regional /
 // Global Master List" Google Sheet decides which GM is CC'd on each hostel's
-// booking emails. The sheet's Apps Script (docs/master-list-sync.gs) posts the
-// whole tab here every time it changes, and once a day.
+// booking emails. A second file in the sheet's Apps Script, next to the Finance
+// sync (docs/gm-sheet-sync.gs), posts the whole tab here every time it changes,
+// and once a day.
 //
 //   POST { rows: [{ country, hostel, full_name, email, job_title }], dryRun? }
 //   header x-sync-key: the sheet's key, the same one the Finance sync uses
