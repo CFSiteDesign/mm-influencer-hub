@@ -347,7 +347,8 @@ serve(async (req) => {
         window_start: windowInfo.start, window_end: windowInfo.end, trigger,
         status: res.ok ? 'sent' : 'failed', error: err, sent_by: caller === 'cron' ? 'auto' : userEmail, sent_at: at,
       })));
-      await sb.from('email_send_log').insert(chunk.map((r) => ({
+      await sb.from('email_send_log').insert(chunk.map((r, n) => ({
+        subject: emails[n].subject, html: emails[n].html,
         recipient_email: r.email, template_name: partnerVersion(r) ? 'quiet-code-checkin-partner' : 'quiet-code-checkin',
         status: res.ok ? 'sent' : 'failed', error_message: err,
         metadata: { code: r.code, creatorName: r.name, window: windowInfo, trigger, ...(r.partner ? { partner: true } : {}) },

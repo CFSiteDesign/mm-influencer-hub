@@ -210,6 +210,7 @@ serve(async (req) => {
 
     const data = await res.json();
     await supabase.from('email_send_log').insert({
+      subject: String(payload.subject ?? ''), html,
       recipient_email: email,
       template_name: reminder ? 'booking-confirmed-reminder' : 'booking-confirmed',
       status: res.ok ? 'sent' : 'failed',

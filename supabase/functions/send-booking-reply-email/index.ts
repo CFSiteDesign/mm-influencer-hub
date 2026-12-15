@@ -63,6 +63,7 @@ serve(async (req) => {
   </div>
 </body></html>`;
 
+    const subject = 'Re: Your Mad Monkey Creator stay request';
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -70,13 +71,14 @@ serve(async (req) => {
         from: 'Mad Monkey Creator Hub <hello@creatorhub.madmonkeyhostels.com>',
         to: [email],
         reply_to: CREATOR_REPLY_TO,
-        subject: 'Re: Your Mad Monkey Creator stay request',
+        subject,
         html,
       }),
     });
 
     const data = await res.json();
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: email,
       template_name: 'booking-reply',
       status: res.ok ? 'sent' : 'failed',

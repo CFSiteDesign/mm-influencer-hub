@@ -79,6 +79,7 @@ serve(async (req) => {
 </body>
 </html>`;
 
+    const subject = 'Your Mad Monkey booking link';
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -89,7 +90,7 @@ serve(async (req) => {
         from: 'Mad Monkey Creator Hub <hello@creatorhub.madmonkeyhostels.com>',
         to: [applicant.email],
         reply_to: CREATOR_REPLY_TO,
-        subject: 'Your Mad Monkey booking link',
+        subject,
         html,
         text: `Hey ${firstName},\n\nHere is your personal link to request collaboration dates with Mad Monkey:\n${bookingUrl}\n\nBest,\nThe Mad Monkey Team`,
       }),
@@ -97,6 +98,7 @@ serve(async (req) => {
 
     const data = await res.json().catch(() => ({}));
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: applicant.email,
       template_name: 'booking-link-resend',
       status: res.ok ? 'sent' : 'failed',

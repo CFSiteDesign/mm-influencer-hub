@@ -65,6 +65,7 @@ serve(async (req) => {
 </body>
 </html>`;
 
+    const subject = 'An update on your Mad Monkey Creator application';
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -75,7 +76,7 @@ serve(async (req) => {
         from: 'Mad Monkey Creator Hub <hello@creatorhub.madmonkeyhostels.com>',
         to: [email],
         reply_to: CREATOR_REPLY_TO,
-        subject: 'An update on your Mad Monkey Creator application',
+        subject,
         html,
       }),
     });
@@ -83,6 +84,7 @@ serve(async (req) => {
     const data = await res.json();
     if (!res.ok) {
       await supabase.from('email_send_log').insert({
+      subject, html,
         recipient_email: email,
         template_name: 'creator-disapproval',
         status: 'failed',
@@ -96,6 +98,7 @@ serve(async (req) => {
     }
 
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: email,
       template_name: 'creator-disapproval',
       status: 'sent',

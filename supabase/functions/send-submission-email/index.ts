@@ -77,6 +77,7 @@ serve(async (req) => {
       </div>
     `;
 
+    const subject = `New Creator Application: ${fullName}`;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -87,7 +88,7 @@ serve(async (req) => {
         from: 'Creator Hub <hello@creatorhub.madmonkeyhostels.com>',
         to: ['creatorhub@madmonkeyhostels.com'],
         ...(email ? { reply_to: email } : {}),
-        subject: `New Creator Application: ${fullName}`,
+        subject,
         html,
       }),
     });
@@ -95,6 +96,7 @@ serve(async (req) => {
     const data = await res.json();
     if (!res.ok) {
       await supabase.from('email_send_log').insert({
+      subject, html,
         recipient_email: email || 'unknown',
         template_name: 'submission-notification',
         status: 'failed',
@@ -105,6 +107,7 @@ serve(async (req) => {
     }
 
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: email || 'unknown',
       template_name: 'submission-notification',
       status: 'sent',

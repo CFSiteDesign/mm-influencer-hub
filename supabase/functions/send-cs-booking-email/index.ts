@@ -143,6 +143,7 @@ serve(async (req) => {
         </p>
       </div>`;
 
+    const subject = `${isAmended ? '⚠️ AMENDED Creator Booking' : 'New Creator Booking'}: ${creatorName} — ${property}`;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -150,13 +151,14 @@ serve(async (req) => {
         from: 'Mad Monkey Creator Hub <hello@creatorhub.madmonkeyhostels.com>',
         to: [CS_EMAIL],
         reply_to: 'creatorhub@madmonkeyhostels.com',
-        subject: `${isAmended ? '⚠️ AMENDED Creator Booking' : 'New Creator Booking'}: ${creatorName} — ${property}`,
+        subject,
         html,
       }),
     });
 
     const data = await res.json();
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: CS_EMAIL,
       template_name: 'cs-booking-notification',
       status: res.ok ? 'sent' : 'failed',

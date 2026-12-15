@@ -165,6 +165,7 @@ serve(async (req) => {
       console.warn('Failed to attach commission agreement PDF:', pdfError);
     }
 
+    const subject = `Welcome to the Mad Monkey Creator Hub, ${firstName}!`;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -175,7 +176,7 @@ serve(async (req) => {
         from: 'Mad Monkey Creator Hub <hello@creatorhub.madmonkeyhostels.com>',
         to: [email],
         reply_to: CREATOR_REPLY_TO,
-        subject: `Welcome to the Mad Monkey Creator Hub, ${firstName}!`,
+        subject,
         html,
         attachments,
       }),
@@ -184,6 +185,7 @@ serve(async (req) => {
     const data = await res.json();
     if (!res.ok) {
       await supabase.from('email_send_log').insert({
+      subject, html,
         recipient_email: email,
         template_name: 'creator-welcome',
         status: 'failed',
@@ -198,6 +200,7 @@ serve(async (req) => {
     }
 
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: email,
       template_name: 'creator-welcome',
       status: 'sent',

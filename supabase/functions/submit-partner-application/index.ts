@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { PARTNER_CATEGORIES } from "../_shared/partners.ts";
+import { likeExact, planPartnerApplication } from "./reapply.ts";
 
 // Partner Hub apply page (madmonkeyhostels.com/creatorhub/apply/partners).
 // Public since 27 Nov 2026 (Kyle, via Cai): anyone with the link can apply;
@@ -88,12 +89,25 @@ serve(async (req) => {
     const { row, error } = validatePartnerForm(body);
     if (error || !row) return json({ ok: false, error });
 
-    const { data: existing } = await sb.from('applicants').select('id')
-      .ilike('email', row.email as string).is('deleted_at', null).limit(1);
-    if (existing?.length) return json({ ok: false, error: 'This email has already applied. We will be in touch soon.' });
+    const ALREADY = 'This email has already applied. We will be in touch soon.';
+    const { data: matches, error: lookupErr } = await sb.from('applicants').select('id, deleted_at')
+      .ilike('email', likeExact(row.email as string));
+    if (lookupErr) throw lookupErr;
 
-    const { error: insertErr } = await sb.from('applicants').insert([row]);
-    if (insertErr) throw insertErr;
+    const plan = planPartnerApplication(matches);
+    if (plan.action === 'reject') return json({ ok: false, error: ALREADY });
+
+    // Someone removed in the dashboard keeps their row (and the unique email),
+    // so a fresh insert would fail. Reopen that row with the new answers.
+    const { error: saveErr } = plan.action === 'reopen'
+      ? await sb.from('applicants').update({
+          ...row, submitted_at: new Date().toISOString(),
+          deleted_at: null, deleted_by: null, deleted_reason: null,
+        }).eq('id', plan.id)
+      : await sb.from('applicants').insert([row]);
+    // 23505: the same email arrived twice at once.
+    if (saveErr?.code === '23505') return json({ ok: false, error: ALREADY });
+    if (saveErr) throw saveErr;
     return json({ ok: true });
   } catch (e) {
     console.error('submit-partner-application error:', e);

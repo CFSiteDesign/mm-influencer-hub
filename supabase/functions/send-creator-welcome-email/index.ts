@@ -186,6 +186,7 @@ serve(async (req) => {
     const data = await res.json();
     if (!res.ok) {
       await supabase.from('email_send_log').insert({
+      subject, html,
         recipient_email: email,
         template_name: templateName,
         status: 'failed',
@@ -200,6 +201,7 @@ serve(async (req) => {
     }
 
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: email,
       template_name: templateName,
       status: 'sent',

@@ -55,6 +55,7 @@ serve(async (req) => {
       });
       const data = await res.json().catch(() => ({}));
       await supabase.from('email_send_log').insert({
+        subject: String(payload.subject ?? ''), html: String(payload.html ?? ''),
         recipient_email: (payload.to as string[])[0],
         template_name: template,
         status: res.ok ? 'sent' : 'failed',

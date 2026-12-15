@@ -1,3 +1,4 @@
+import { EMAIL_LOG_LIST_COLUMNS } from '@/lib/emailLog';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -108,7 +109,7 @@ export default function BookingsPage() {
         .order('submitted_at', { ascending: false }),
       // Phase 3 item 4: replies belong next to the booking, not on a separate page.
       (supabase as any).from('inbound_emails').select('*').order('received_at', { ascending: false }),
-      (supabase as any).from('email_send_log').select('*')
+      (supabase as any).from('email_send_log').select(EMAIL_LOG_LIST_COLUMNS)
         .eq('template_name', 'booking-reply').order('created_at', { ascending: false }),
     ]);
     if (bookingsRes.error) toast.error('Failed to load bookings');

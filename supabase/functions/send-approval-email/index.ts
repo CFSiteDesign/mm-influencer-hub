@@ -98,6 +98,7 @@ serve(async (req) => {
       console.warn('code_creation_recipients unreadable; using the default team', e);
     }
 
+    const subject = `New ${partner ? 'Partner ' : ''}Code to Create: ${creatorCode} for ${applicantName}${creatorId ? ` (${creatorId})` : ''}${partner ? `, ${discount > 0 ? `${pct(discount)} guest discount` : 'no guest discount'}` : ''}`;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -109,7 +110,7 @@ serve(async (req) => {
         to: codeTeam,
         cc: ['creatorhub@madmonkeyhostels.com'],
         reply_to: 'creatorhub@madmonkeyhostels.com',
-        subject: `New ${partner ? 'Partner ' : ''}Code to Create: ${creatorCode} for ${applicantName}${creatorId ? ` (${creatorId})` : ''}${partner ? `, ${discount > 0 ? `${pct(discount)} guest discount` : 'no guest discount'}` : ''}`,
+        subject,
         html,
       }),
     });
@@ -117,6 +118,7 @@ serve(async (req) => {
     const data = await res.json();
     if (!res.ok) {
       await supabase.from('email_send_log').insert({
+      subject, html,
         recipient_email: 'internal-team',
         template_name: 'approval-notification',
         status: 'failed',
@@ -127,6 +129,7 @@ serve(async (req) => {
     }
 
     await supabase.from('email_send_log').insert({
+      subject, html,
       recipient_email: 'internal-team',
       template_name: 'approval-notification',
       status: 'sent',

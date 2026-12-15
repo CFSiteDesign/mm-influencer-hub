@@ -501,29 +501,35 @@ export type Database = {
         Row: {
           created_at: string
           error_message: string | null
+          html: string | null
           id: string
           metadata: Json | null
           recipient_email: string
           status: string
+          subject: string | null
           template_name: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
+          html?: string | null
           id?: string
           metadata?: Json | null
           recipient_email: string
           status?: string
+          subject?: string | null
           template_name: string
         }
         Update: {
           created_at?: string
           error_message?: string | null
+          html?: string | null
           id?: string
           metadata?: Json | null
           recipient_email?: string
           status?: string
+          subject?: string | null
           template_name?: string
         }
         Relationships: []

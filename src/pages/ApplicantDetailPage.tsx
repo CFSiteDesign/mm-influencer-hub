@@ -12,6 +12,8 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { relativeTime } from '@/lib/utils';
 import { emailCopies } from '@/lib/emailCopies';
+import EmailPreviewDialog from '@/components/EmailPreviewDialog';
+import { EMAIL_LOG_LIST_COLUMNS } from '@/lib/emailLog';
 import { useAuth } from '@/contexts/AuthContext';
 import { ArrowLeft, Copy, Mail, RefreshCw, Undo2, Trash2 } from 'lucide-react';
 import {
@@ -28,6 +30,7 @@ export default function ApplicantDetailPage() {
   const [codeMethod, setCodeMethod] = useState<string | null>(null);
   const [logs, setLogs] = useState<any[]>([]);
   const [emailLogs, setEmailLogs] = useState<any[]>([]);
+  const [previewEmailId, setPreviewEmailId] = useState<string | null>(null);
   const [replies, setReplies] = useState<any[]>([]);
   const [refreshingThread, setRefreshingThread] = useState(false);
   const [bookings, setBookings] = useState<any[]>([]);
@@ -66,7 +69,7 @@ export default function ApplicantDetailPage() {
     const [sentRes, replyRes] = await Promise.all([
       supabase
         .from('email_send_log')
-        .select('*')
+        .select(EMAIL_LOG_LIST_COLUMNS)
         .eq('recipient_email', creatorEmail)
         .order('created_at', { ascending: false }),
       // Matched by applicant_id, falling back to the sender address for
@@ -704,6 +707,9 @@ export default function ApplicantDetailPage() {
                             })()}
                             {item.data.error_message && <p className="text-xs text-red-600">{item.data.error_message}</p>}
                             <p className="text-xs text-muted-foreground">{new Date(item.at).toLocaleString()}</p>
+                            <button type="button" className="text-xs font-medium text-primary underline" onClick={() => setPreviewEmailId(item.data.id)}>
+                              View email
+                            </button>
                           </div>
                         </div>
                       ) : (
@@ -827,6 +833,7 @@ export default function ApplicantDetailPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <EmailPreviewDialog logId={previewEmailId} onClose={() => setPreviewEmailId(null)} />
     </div>
   );
 }

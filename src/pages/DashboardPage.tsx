@@ -22,6 +22,8 @@ import AddPartnerDialog from '@/components/partners/AddPartnerDialog';
 import PartnerInviteDialog from '@/components/partners/PartnerInviteDialog';
 import PartnerDealDialog, { type PartnerDeal } from '@/components/partners/PartnerDealDialog';
 import { isPartner, partnerCodeSeed, rateOf } from '@/lib/partners';
+import EmailPreviewDialog from '@/components/EmailPreviewDialog';
+import { EMAIL_LOG_LIST_COLUMNS } from '@/lib/emailLog';
 
 export default function DashboardPage() {
   const applicantPath = (id: string) => `/applicants/${id}`;
@@ -64,6 +66,7 @@ export default function DashboardPage() {
   const [page, setPage] = useState(1);
   const [emailLogs, setEmailLogs] = useState<any[]>([]);
   const [emailLogsLoading, setEmailLogsLoading] = useState(false);
+  const [previewEmailId, setPreviewEmailId] = useState<string | null>(null);
   const [showEmailLog, setShowEmailLog] = useState(false);
   const rowsPerPage = 25;
 
@@ -101,7 +104,7 @@ export default function DashboardPage() {
     setEmailLogsLoading(true);
     const { data, error } = await supabase
       .from('email_send_log')
-      .select('*')
+      .select(EMAIL_LOG_LIST_COLUMNS)
       .order('created_at', { ascending: false })
       .limit(50);
     if (!error) setEmailLogs(data || []);
@@ -492,7 +495,8 @@ export default function DashboardPage() {
           </CardHeader>
           {showEmailLog && (
             <CardContent className="p-3 sm:p-6 pt-0">
-              <div className="flex justify-end mb-3">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <p className="text-xs text-muted-foreground">Click an email to see what was sent.</p>
                 <Button variant="outline" size="sm" onClick={fetchEmailLogs} className="gap-1 text-xs">
                   <RefreshCw className="h-3 w-3" /> Refresh
                 </Button>
@@ -516,7 +520,15 @@ export default function DashboardPage() {
                       </TableHeader>
                       <TableBody>
                         {emailLogs.map(log => (
-                          <TableRow key={log.id}>
+                          <TableRow
+                            key={log.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`View email ${log.template_name} to ${log.recipient_email}`}
+                            className="cursor-pointer"
+                            onClick={() => setPreviewEmailId(log.id)}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPreviewEmailId(log.id); } }}
+                          >
                             <TableCell>
                               <Badge variant="secondary" className="text-xs font-normal">{log.template_name}</Badge>
                             </TableCell>
@@ -537,7 +549,13 @@ export default function DashboardPage() {
                   </div>
                   <div className="md:hidden space-y-2">
                     {emailLogs.map(log => (
-                      <div key={log.id} className="border rounded-lg p-3 space-y-1">
+                      <button
+                        type="button"
+                        key={log.id}
+                        aria-label={`View email ${log.template_name} to ${log.recipient_email}`}
+                        onClick={() => setPreviewEmailId(log.id)}
+                        className="block w-full text-left border rounded-lg p-3 space-y-1 hover:bg-muted/50"
+                      >
                         <div className="flex items-center justify-between">
                           <Badge variant="secondary" className="text-xs">{log.template_name}</Badge>
                           <Badge className={log.status === 'sent' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
@@ -552,7 +570,7 @@ export default function DashboardPage() {
                         )}
                         <p className="text-xs text-muted-foreground">{relativeTime(log.created_at)}</p>
                         {log.error_message && <p className="text-xs text-red-600 truncate">{log.error_message}</p>}
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </>
@@ -560,6 +578,7 @@ export default function DashboardPage() {
             </CardContent>
           )}
         </Card>
+        <EmailPreviewDialog logId={previewEmailId} onClose={() => setPreviewEmailId(null)} />
 
         {/* Codes to Add - shown at top for quick action */}
         {codesToAdd.length > 0 && (

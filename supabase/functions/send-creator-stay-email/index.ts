@@ -123,6 +123,7 @@ serve(async (req) => {
     });
     const data = await res.json().catch(() => ({}));
     await sb.from('email_send_log').insert({
+      subject, html,
       recipient_email: b.creator_email, template_name: template,
       status: res.ok ? 'sent' : 'failed',
       error_message: res.ok ? null : `Resend ${res.status}: ${JSON.stringify(data)}`.slice(0, 500),
