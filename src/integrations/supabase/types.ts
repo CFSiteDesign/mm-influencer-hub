@@ -170,6 +170,7 @@ export type Database = {
         Row: {
           activity_perk: string | null
           activity_product_id: string | null
+          added_by: string | null
           applicant_id: string
           approved_at: string | null
           cancel_reason: string | null
@@ -205,6 +206,7 @@ export type Database = {
         Insert: {
           activity_perk?: string | null
           activity_product_id?: string | null
+          added_by?: string | null
           applicant_id: string
           approved_at?: string | null
           cancel_reason?: string | null
@@ -239,6 +241,7 @@ export type Database = {
         Update: {
           activity_perk?: string | null
           activity_product_id?: string | null
+          added_by?: string | null
           applicant_id?: string
           approved_at?: string | null
           cancel_reason?: string | null
