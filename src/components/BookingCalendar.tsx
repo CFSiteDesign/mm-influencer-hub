@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight, MapPin, CalendarDays } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, CalendarDays, Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 // Phase 3 item 2: "LIVE calendar showing who's booked in where and when …
@@ -44,7 +44,12 @@ const parseDay = (s: string) => {
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export default function BookingCalendar({ bookings }: { bookings: CalBooking[] }) {
+export default function BookingCalendar({ bookings, onAdd }: {
+  bookings: CalBooking[];
+  // Manual collabs (19 Dec 2026): add a stay from the calendar, starting on the
+  // day clicked and at the hostel being viewed.
+  onAdd?: (day?: string, property?: string) => void;
+}) {
   const today = new Date();
   const [cursor, setCursor] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [propertyFilter, setPropertyFilter] = useState('All');
@@ -112,6 +117,12 @@ export default function BookingCalendar({ bookings }: { bookings: CalBooking[] }
                 {properties.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
               </SelectContent>
             </Select>
+            {onAdd && (
+              <Button size="sm" className="h-8 text-xs gap-1"
+                onClick={() => onAdd(undefined, propertyFilter === 'All' ? undefined : propertyFilter)}>
+                <Plus className="h-3.5 w-3.5" />Add collab
+              </Button>
+            )}
             <div className="flex items-center gap-1">
               <Button variant="outline" size="icon" className="h-8 w-8"
                 onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
@@ -147,17 +158,25 @@ export default function BookingCalendar({ bookings }: { bookings: CalBooking[] }
                 const key = iso(day);
                 const stays = byDay.get(key) || [];
                 const isToday = key === todayKey;
+                // An empty day opens the add form straight away when adding is on.
+                const clickable = stays.length > 0 || Boolean(onAdd);
+                const open = () => {
+                  if (stays.length) setOpenDay(key);
+                  else onAdd?.(key, propertyFilter === 'All' ? undefined : propertyFilter);
+                };
                 return (
                   <div key={key}
-                    role={stays.length ? 'button' : undefined}
-                    tabIndex={stays.length ? 0 : undefined}
-                    onClick={() => stays.length && setOpenDay(key)}
+                    role={clickable ? 'button' : undefined}
+                    tabIndex={clickable ? 0 : undefined}
+                    title={!stays.length && onAdd ? 'Add a collab from this day' : undefined}
+                    onClick={() => clickable && open()}
                     onKeyDown={(e) => {
-                      if (stays.length && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpenDay(key); }
+                      if (clickable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); }
                     }}
-                    className={`min-h-[84px] rounded-md border p-1.5 space-y-1 ${
+                    className={`group min-h-[84px] rounded-md border p-1.5 space-y-1 ${
                       isToday ? 'border-primary ring-1 ring-primary/40 bg-primary/5' : 'border-border'
-                    } ${stays.length ? 'cursor-pointer hover:border-primary/60 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50' : 'bg-muted/20'}`}>
+                    } ${stays.length ? 'cursor-pointer hover:border-primary/60 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50' : 'bg-muted/20'} ${
+                      !stays.length && onAdd ? 'cursor-pointer hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/50' : ''}`}>
                     <div className="flex items-center justify-between">
                       <span className={`text-[11px] font-semibold ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>
                         {day.getDate()}
@@ -174,6 +193,11 @@ export default function BookingCalendar({ bookings }: { bookings: CalBooking[] }
                         <span className="opacity-75"> · {b.property}</span>
                       </div>
                     ))}
+                    {!stays.length && onAdd && (
+                      <p className="text-[10px] text-primary opacity-0 group-hover:opacity-100 group-focus:opacity-100 pl-1 flex items-center gap-0.5">
+                        <Plus className="h-3 w-3" />Add collab
+                      </p>
+                    )}
                     {stays.length > 2 && (
                       <p className="text-[10px] font-medium text-primary pl-1 hover:underline">
                         +{stays.length - 2} more — click to see
@@ -197,7 +221,7 @@ export default function BookingCalendar({ bookings }: { bookings: CalBooking[] }
             </span>
           ))}
           <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <CalendarDays className="h-3 w-3" />Click any day to see everyone staying
+            <CalendarDays className="h-3 w-3" />{onAdd ? 'Click a day to see everyone staying, or an empty day to add a collab' : 'Click any day to see everyone staying'}
           </span>
         </div>
       </CardContent>
@@ -240,6 +264,12 @@ export default function BookingCalendar({ bookings }: { bookings: CalBooking[] }
               </div>
             );
           })()}
+          {onAdd && openDay && (
+            <Button variant="outline" size="sm" className="gap-1 self-start"
+              onClick={() => { const day = openDay; setOpenDay(null); onAdd(day, propertyFilter === 'All' ? undefined : propertyFilter); }}>
+              <Plus className="h-3.5 w-3.5" />Add a collab from this day
+            </Button>
+          )}
         </DialogContent>
       </Dialog>
     </Card>

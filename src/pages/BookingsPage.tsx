@@ -12,8 +12,9 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { relativeTime } from '@/lib/utils';
-import { ArrowLeft, RefreshCw, CalendarDays, MapPin, Search, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, RefreshCw, CalendarDays, MapPin, Search, X, ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import BookingCalendar from '@/components/BookingCalendar';
+import AddCollabDialog from '@/components/AddCollabDialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -45,6 +46,8 @@ type Booking = {
   gm_email: string | null;
   review_note: string | null;
   submitted_at: string;
+  // Manual collabs: the staff email that added the stay; null = the creator booked it.
+  added_by?: string | null;
   applicants?: { whatsapp_number?: string | null; primary_social_link?: string | null; booking_token?: string | null } | null;
 };
 
@@ -99,6 +102,10 @@ export default function BookingsPage() {
   const [replies, setReplies] = useState<any[]>([]);
   const [sentMail, setSentMail] = useState<any[]>([]);
   const [refreshingReplies, setRefreshingReplies] = useState(false);
+  // Manual collabs (19 Dec 2026): a stay arranged outside the booking link.
+  const [addOpen, setAddOpen] = useState(false);
+  const [addDefaults, setAddDefaults] = useState<{ property?: string; checkIn?: string }>({});
+  const openAdd = (checkIn?: string, property?: string) => { setAddDefaults({ checkIn, property }); setAddOpen(true); };
 
   const fetchBookings = async () => {
     setLoading(true);
@@ -658,10 +665,17 @@ export default function BookingsPage() {
           <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')} className="gap-2">
             <ArrowLeft className="h-4 w-4" /> Dashboard
           </Button>
-          <Button variant="outline" size="sm" onClick={fetchBookings} className="gap-1">
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => openAdd()} className="gap-1">
+              <Plus className="h-3.5 w-3.5" /> Add a collab
+            </Button>
+            <Button variant="outline" size="sm" onClick={fetchBookings} className="gap-1">
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </Button>
+          </div>
         </div>
+
+        <AddCollabDialog open={addOpen} onOpenChange={setAddOpen} existing={bookings} defaults={addDefaults} onAdded={fetchBookings} />
 
         <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">Bookings</h1>
 
@@ -832,7 +846,13 @@ export default function BookingsPage() {
                       </TableCell>
                       <TableCell>{b.property}</TableCell>
                       <TableCell className="text-sm">{fmtDate(b.check_in)} – {fmtDate(b.check_out)}<span className="text-muted-foreground"> · {b.nights}n</span></TableCell>
-                      <TableCell>{b.type === 'amended' ? <Badge className="bg-red-600 text-white">Amended</Badge> : <Badge variant="secondary">New</Badge>}</TableCell>
+                      <TableCell>
+                        {b.type === 'amended'
+                          ? <Badge className="bg-red-600 text-white">Amended</Badge>
+                          : b.added_by
+                            ? <Badge variant="outline" className="whitespace-nowrap" title={`Added by ${b.added_by}`}>Added manually</Badge>
+                            : <Badge variant="secondary">New</Badge>}
+                      </TableCell>
                       <TableCell>{statusBadge(b)}</TableCell>
                       <TableCell className="font-mono text-sm">{b.reference_code || '—'}</TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -903,7 +923,7 @@ export default function BookingsPage() {
         </AlertDialog>
 
         {/* Phase 3 item 2: live view of who is staying where and when. */}
-        <BookingCalendar bookings={bookings as any} />
+        <BookingCalendar bookings={bookings as any} onAdd={openAdd} />
 
         {/* Report tables */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
