@@ -7,7 +7,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import type { TablesInsert } from '@/integrations/supabase/types';
 import { AlertTriangle, Search, X } from 'lucide-react';
 import {
   addDays, collabCreators, collabError, collabRow, collabWarnings, nightsBetween, searchCreators,
@@ -125,9 +124,7 @@ export default function AddCollabDialog({ open, onOpenChange, existing, defaults
         gmEmail = prop?.gm_email || null;
       }
       const row = collabRow(form, { addedBy: user?.email || 'admin', gmEmail });
-      // added_by is new (20261219120000_manual_collabs); the cast goes once the types are regenerated.
-      const { data: inserted, error: insertErr } = await supabase.from('bookings')
-        .insert(row as unknown as TablesInsert<'bookings'>).select('id').single();
+      const { data: inserted, error: insertErr } = await supabase.from('bookings').insert(row).select('id').single();
       if (insertErr) throw insertErr;
       const name = c.full_name || 'The creator';
 
